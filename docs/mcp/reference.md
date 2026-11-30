@@ -162,7 +162,7 @@ Add members to a group. The device must be a group admin.
 | `group_id` | number | Yes | Group ID. |
 | `participants` | string[] | Yes | Phone numbers to add. |
 
-Returns `{"group_id": 18, "members_added": [...]}`. `members_added` repeats your input, even for numbers that are not on WhatsApp. It does not confirm who joined; check the group in WhatsApp.
+Returns `{"group_id": 18, "members_added": [...], "results": [...]}`. `members_added` lists only the numbers WhatsApp added. `results` gives WhatsApp's status per number: `"200"` added, `"404"` not on WhatsApp, `"409"` already a member. See [Add members](../groups/add-members.md#response).
 
 #### `update_group`
 
