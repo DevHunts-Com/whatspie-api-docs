@@ -135,7 +135,8 @@ The request returns `200` once WhatsApp has processed it, even if no number was 
 | `400` | `Invalid request body: ...` | The body is not valid JSON, or `participants` is missing. |
 | `400` | `Members list cannot be empty` | `participants` is an empty array. |
 | `403` | `Missing Authorization header`, `Missing token in Authorization header`, `Invalid Authentication Token` | Token problem. See [Authentication](../authentication.md#errors). |
-| `500` | `Internal server error` | Any failure: the group was not found or belongs to another account, the device is not an admin or not connected, or WhatsApp rejected the request, for example because of a rate limit. |
+| `429` | `WhatsApp rate limit reached for adding members. Try again in a few minutes.` | WhatsApp is throttling how fast this device adds members. Wait a few minutes before you retry. |
+| `500` | `Internal server error` | Any other failure: the group was not found or belongs to another account, the device is not an admin or not connected, or WhatsApp rejected the request. |
 
 ```json
 {
@@ -353,14 +354,14 @@ addMembersWithProgress('YOUR_API_TOKEN', 2, phoneNumbers, (p) => {
 
 ### API behavior
 
-- **No batch or rate limit:** the API sets no maximum number of participants per request and no rate limit. WhatsApp may still restrict accounts that add many people quickly.
+- **No batch or rate limit:** the API sets no maximum number of participants per request and no rate limit. WhatsApp may still restrict accounts that add many people quickly; the API then returns `429`.
 - **Per-number result:** `results` gives WhatsApp's status for each number; `members_added` lists only the numbers that were added.
 - **Phone format:** international format, digits only (no `+`, `00`, or leading `0`).
 
 ### Error handling
 
 - **Partial results:** WhatsApp may add some numbers and skip others. The response still returns `200`; check `results` for the numbers that were not added.
-- **Retries:** retry a batch only after a `500`, and check the device connection first.
+- **Retries:** after a `429`, wait a few minutes before retrying. After a `500`, check the device connection first.
 - **Validation:** always clean and validate phone numbers before sending.
 - **Logging:** log the numbers you sent so you can review them later in WhatsApp.
 
