@@ -120,7 +120,7 @@ curl -L -X POST 'https://api.whatspie.com/devices' \
 
 | HTTP status | `message` | Endpoint | Cause |
 |---|---|---|---|
-| `400` | `Failed to create device` | Create | Not a reseller, unknown package code, low balance, or `BETA` limit. |
+| `400` | The cause, e.g. `insufficient balance. Required: ...` | Create | Not a reseller, unknown package code, low balance, or `BETA` limit. See [Create device](./devices/create.md#error-response). |
 | `400` | `Invalid device ID` | `/devices/{id}` endpoints | `{id}` is not a number. |
 | `404` | `Device not found` | Get, Get QR code | No device with this ID. |
 | `403` | `Access denied` | Get, Get QR code | The device belongs to another account. |
