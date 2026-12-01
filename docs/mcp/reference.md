@@ -221,14 +221,13 @@ Create a device. Uses quota and may be billed.
 
 #### `update_device`
 
-Change a device. Can interrupt message delivery.
+Change a device's name or webhook URL. Parameters you leave out stay unchanged. The phone number and status cannot be changed. See [Update device](../devices/update.md).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `device_id` | number | Yes | Device ID. |
-| `phone` | string | No | New phone number. |
-| `status` | string | No | New status. |
-| `webhook_url` | string | No | New webhook URL. |
+| `name` | string | No | New device name, up to 191 characters. Empty string clears it. |
+| `webhook_url` | string | No | New `http` or `https` webhook URL. Empty string removes the webhook. |
 
 #### `delete_device`
 

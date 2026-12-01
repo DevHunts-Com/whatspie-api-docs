@@ -56,7 +56,7 @@ See [Authentication](./authentication.md).
 | [List devices](./devices/list.md) | `GET` | `/devices` | All devices on your account. |
 | [Get device](./devices/get.md) | `GET` | `/devices/{id}` | One device. |
 | [Get QR code](./devices/qr.md) | `GET` | `/devices/{id}/qr` | QR code to connect the device to WhatsApp. |
-| [Update device](./devices/update.md) | `PUT` | `/devices/{id}` | Change the phone number, status, or webhook URL. See the warning before using it. |
+| [Update device](./devices/update.md) | `PUT` | `/devices/{id}` | Change the device name or webhook URL. |
 | [Delete device](./devices/delete.md) | `DELETE` | `/devices/{id}` | Delete a device. |
 
 `{id}` is the numeric device `id` from List devices, not the phone number.
