@@ -70,12 +70,20 @@ The response also includes the other device fields; see [Device fields](./list.m
 
 ## Error response
 
-Every failure returns the same message. The cause is not shown: the account is not a reseller, the package code does not exist, the balance is too low, or the `BETA` limit is reached.
+Every failure returns `400`. The `message` tells you the cause:
 
 ```json
 {
   "status": 400,
-  "message": "Failed to create device",
+  "message": "insufficient balance. Required: 240000.00, Available: 0.00",
   "data": null
 }
 ```
+
+| `message` | Cause |
+|---|---|
+| `you don't have access to create device by API, please contact our support` | The account is not a reseller. |
+| `package not found: {code}` | The `package` code does not exist. |
+| `insufficient balance. Required: {price}, Available: {balance}` | Your balance does not cover the package price. |
+| `BETA package limit exceeded. You can only have 1 device with BETA package` | You already have a `BETA` device. |
+| `Failed to create device` | Server-side error. Try again later. |

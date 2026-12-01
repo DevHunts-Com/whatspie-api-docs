@@ -94,27 +94,38 @@ curl -L -X POST 'https://api.whatspie.com/groups/2/members/add' \
 ```json
 {
   "status": 200,
-  "message": "Members added successfully",
+  "message": "Some members were not added",
   "data": {
     "group_id": 2,
-    "members_added": [
-      "6287830605729",
-      "6281234567890"
+    "members_added": ["6287830605729"],
+    "results": [
+      { "phone": "6287830605729", "jid": "6287830605729@s.whatsapp.net", "status": "200" },
+      { "phone": "6281234567890", "jid": "123456789012345@lid", "status": "409" },
+      { "phone": "685178389421", "jid": "685178389421@s.whatsapp.net", "status": "404" }
     ]
   }
 }
 ```
 
+The request returns `200` once WhatsApp has processed it, even if no number was added. Check `members_added` or `results` to see what happened to each number.
+
 | Field | Type | Description |
 |---|---|---|
 | `group_id` | number | The group `id` from the request path. |
-| `members_added` | array of strings | The `participants` you sent, returned as-is. |
+| `members_added` | array of strings | Numbers WhatsApp actually added (`status` `"200"`). Empty if none were added. |
+| `results` | array of objects | WhatsApp's result for each number. |
+| `results[].phone` | string | The phone number. Empty if WhatsApp replied with a `@lid` JID that cannot be matched to one of your numbers. |
+| `results[].jid` | string | The JID WhatsApp replied with. For an existing member this can be a `@lid` JID instead of the phone number. |
+| `results[].status` | string | WhatsApp's result code. See the table below. |
 
-:::warning[Per-number results are not reported]
-`members_added` repeats your request. It does not say which numbers WhatsApp actually added. A number can still be left out, for example because it is not on WhatsApp or its privacy settings block being added. Check the group in WhatsApp to confirm.
+`message` summarizes the result: `Members added successfully` (all added), `Some members were not added`, or `No members were added`.
 
-A number that is already a member is different: the whole request then fails with `500`. See [Errors](#errors).
-:::
+| `status` | Meaning |
+|---|---|
+| `"200"` | Added to the group. |
+| `"404"` | Not added: the number is not on WhatsApp. |
+| `"409"` | Not added: the number is already a member. |
+| Other | Not added, for example because the number's privacy settings block being added. |
 
 ## Errors
 
@@ -124,7 +135,8 @@ A number that is already a member is different: the whole request then fails wit
 | `400` | `Invalid request body: ...` | The body is not valid JSON, or `participants` is missing. |
 | `400` | `Members list cannot be empty` | `participants` is an empty array. |
 | `403` | `Missing Authorization header`, `Missing token in Authorization header`, `Invalid Authentication Token` | Token problem. See [Authentication](../authentication.md#errors). |
-| `500` | `Internal server error` | Any failure: the group was not found or belongs to another account, the device is not an admin or not connected, a number is already a member, or WhatsApp rejected the request. |
+| `429` | `WhatsApp rate limit reached for adding members. Try again in a few minutes.` | WhatsApp is throttling how fast this device adds members. Wait a few minutes before you retry. |
+| `500` | `Internal server error` | Any other failure: the group was not found or belongs to another account, the device is not an admin or not connected, or WhatsApp rejected the request. |
 
 ```json
 {
@@ -162,7 +174,7 @@ async function addGroupMembers(token, groupId, phoneNumbers) {
   if (!response.ok) {
     throw new Error(`${result.status}: ${result.message}`);
   }
-  return result.data; // { group_id, members_added }
+  return result.data; // { group_id, members_added, results }
 }
 ```
 
@@ -171,8 +183,10 @@ async function addGroupMembers(token, groupId, phoneNumbers) {
 ```javascript
 try {
   const data = await addGroupMembers('YOUR_API_TOKEN', 2, ['6287830605729', '6281234567890', '6289876543210']);
-  console.log(`✅ Sent ${data.members_added.length} numbers to group ${data.group_id}`);
-  data.members_added.forEach((phone) => console.log(`  + ${phone}`));
+  console.log(`✅ Added ${data.members_added.length} numbers to group ${data.group_id}`);
+  data.results
+    .filter((r) => r.status !== '200')
+    .forEach((r) => console.log(`  ✗ ${r.phone || r.jid}: status ${r.status}`));
 } catch (error) {
   console.error('Error adding members:', error.message);
 }
@@ -340,14 +354,14 @@ addMembersWithProgress('YOUR_API_TOKEN', 2, phoneNumbers, (p) => {
 
 ### API behavior
 
-- **No batch or rate limit:** the API sets no maximum number of participants per request and no rate limit. WhatsApp may still restrict accounts that add many people quickly.
-- **No per-number result:** the response does not say which numbers were added.
+- **No batch or rate limit:** the API sets no maximum number of participants per request and no rate limit. WhatsApp may still restrict accounts that add many people quickly; the API then returns `429`.
+- **Per-number result:** `results` gives WhatsApp's status for each number; `members_added` lists only the numbers that were added.
 - **Phone format:** international format, digits only (no `+`, `00`, or leading `0`).
 
 ### Error handling
 
-- **Partial results:** WhatsApp may add some numbers and skip others, and the response does not show which.
-- **Retries:** retry a batch only after a `500`, and check the device connection first.
+- **Partial results:** WhatsApp may add some numbers and skip others. The response still returns `200`; check `results` for the numbers that were not added.
+- **Retries:** after a `429`, wait a few minutes before retrying. After a `500`, check the device connection first.
 - **Validation:** always clean and validate phone numbers before sending.
 - **Logging:** log the numbers you sent so you can review them later in WhatsApp.
 

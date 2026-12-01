@@ -162,7 +162,7 @@ Add members to a group. The device must be a group admin.
 | `group_id` | number | Yes | Group ID. |
 | `participants` | string[] | Yes | Phone numbers to add. |
 
-Returns `{"group_id": 18, "members_added": [...]}`. `members_added` repeats your input, even for numbers that are not on WhatsApp. It does not confirm who joined; check the group in WhatsApp.
+Returns `{"group_id": 18, "members_added": [...], "results": [...]}`. `members_added` lists only the numbers WhatsApp added. `results` gives WhatsApp's status per number: `"200"` added, `"404"` not on WhatsApp, `"409"` already a member. See [Add members](../groups/add-members.md#response).
 
 #### `update_group`
 
@@ -221,14 +221,13 @@ Create a device. Uses quota and may be billed.
 
 #### `update_device`
 
-Change a device. Can interrupt message delivery.
+Change a device's name or webhook URL. Parameters you leave out stay unchanged. The phone number and status cannot be changed. See [Update device](../devices/update.md).
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `device_id` | number | Yes | Device ID. |
-| `phone` | string | No | New phone number. |
-| `status` | string | No | New status. |
-| `webhook_url` | string | No | New webhook URL. |
+| `name` | string | No | New device name, up to 191 characters. Empty string clears it. |
+| `webhook_url` | string | No | New `http` or `https` webhook URL. Empty string removes the webhook. |
 
 #### `delete_device`
 

@@ -56,7 +56,7 @@ See [Authentication](./authentication.md).
 | [List devices](./devices/list.md) | `GET` | `/devices` | All devices on your account. |
 | [Get device](./devices/get.md) | `GET` | `/devices/{id}` | One device. |
 | [Get QR code](./devices/qr.md) | `GET` | `/devices/{id}/qr` | QR code to connect the device to WhatsApp. |
-| [Update device](./devices/update.md) | `PUT` | `/devices/{id}` | Change the phone number, status, or webhook URL. See the warning before using it. |
+| [Update device](./devices/update.md) | `PUT` | `/devices/{id}` | Change the device name or webhook URL. |
 | [Delete device](./devices/delete.md) | `DELETE` | `/devices/{id}` | Delete a device. |
 
 `{id}` is the numeric device `id` from List devices, not the phone number.
@@ -120,7 +120,7 @@ curl -L -X POST 'https://api.whatspie.com/devices' \
 
 | HTTP status | `message` | Endpoint | Cause |
 |---|---|---|---|
-| `400` | `Failed to create device` | Create | Not a reseller, unknown package code, low balance, or `BETA` limit. |
+| `400` | The cause, e.g. `insufficient balance. Required: ...` | Create | Not a reseller, unknown package code, low balance, or `BETA` limit. See [Create device](./devices/create.md#error-response). |
 | `400` | `Invalid device ID` | `/devices/{id}` endpoints | `{id}` is not a number. |
 | `404` | `Device not found` | Get, Get QR code | No device with this ID. |
 | `403` | `Access denied` | Get, Get QR code | The device belongs to another account. |
