@@ -9,6 +9,8 @@ The Whatspie API lets your application send and manage WhatsApp messages through
 
 With it you can send text, images, files, and locations, work with groups, check whether numbers use WhatsApp, and manage your connected devices.
 
+For a product overview, see the [WhatsApp API gateway page](https://whatspie.com/features/api-gateway/) on the Whatspie website.
+
 :::info[New here?]
 Follow the [Quickstart](./quickstart.md): get a token, connect a WhatsApp number, and send your first message in about 5 minutes.
 :::
